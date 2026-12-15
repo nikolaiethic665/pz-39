@@ -12,20 +12,45 @@ let seconds = 10;
 let timeoutId = null;
 let intervalId = null;
 
-// TODO 1. После нажатия запланируйте сообщение через 2000 мс.
-// Сохраните идентификатор setTimeout в timeoutId.
+const initialMessage = delayedText.textContent;
+const initialStatus = status.textContent;
+
 delayButton.addEventListener("click", () => {
-  delayedText.textContent = "Ожидаем сообщение...";
+  clearTimeout(timeoutId);
+  delayedText.textContent = "Подождите 2 секунды...";
+  timeoutId = setTimeout(() => {
+    delayedText.textContent = "Две секунды прошли.";
+    timeoutId = null;
+  }, 2000);
 });
 
-// TODO 2. Запустите setInterval с интервалом 1000 мс.
-// Каждую секунду уменьшайте seconds на 1 и обновляйте secondsText.
-// При достижении 0 остановите интервал через clearInterval().
-// Не допускайте запуска второго интервала, пока работает первый.
-startButton.addEventListener("click", () => {});
-
-// TODO 3. Остановите текущий интервал, но сохраните число секунд.
-pauseButton.addEventListener("click", () => {});
-
-// TODO 4. Отмените оба таймера и восстановите исходное состояние.
-resetButton.addEventListener("click", () => {});
+function stopInterval() {
+  clearInterval(intervalId);
+  intervalId = null;
+}
+startButton.addEventListener("click", () => {
+  if (intervalId !== null || seconds === 0) return;
+  status.textContent = "Таймер запущен.";
+  intervalId = setInterval(() => {
+    seconds -= 1;
+    secondsText.textContent = seconds;
+    if (seconds === 0) {
+      stopInterval();
+      status.textContent = "Отсчёт завершён.";
+    }
+  }, 1000);
+});
+pauseButton.addEventListener("click", () => {
+  if (intervalId === null) return;
+  stopInterval();
+  status.textContent = "Пауза.";
+});
+resetButton.addEventListener("click", () => {
+  clearTimeout(timeoutId);
+  timeoutId = null;
+  stopInterval();
+  seconds = 10;
+  secondsText.textContent = seconds;
+  delayedText.textContent = initialMessage;
+  status.textContent = initialStatus;
+});
